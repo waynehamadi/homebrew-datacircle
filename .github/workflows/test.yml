@@ -1,0 +1,23 @@
+name: test
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+      - run: brew install waynehamadi/datacircle/datacircle
+      - run: brew test waynehamadi/datacircle/datacircle
+      - run: brew audit --strict --online waynehamadi/datacircle/datacircle
+      - run: datacircle best email-finder --limit 3
